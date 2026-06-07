@@ -1,0 +1,124 @@
+<div class="toolbar">
+  <div class="filter-tabs" role="tablist" aria-label="Filter tasks">
+    @for (f of filters; track f) {
+      <button
+        class="filter-tab"
+        role="tab"
+        [class.active]="taskService.filter() === f"
+        [attr.aria-selected]="taskService.filter() === f"
+        (click)="setFilter(f)"
+      >
+        {{ filterLabels[f] }}
+        <span class="tab-count">{{ taskService.counts()[f] }}</span>
+      </button>
+    }
+  </div>
+
+  <button class="btn btn-primary" (click)="openCreateForm()">
+    <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2.5">
+      <line x1="8" y1="2" x2="8" y2="14"/>
+      <line x1="2" y1="8" x2="14" y2="8"/>
+    </svg>
+    New task
+  </button>
+</div>
+
+@if (taskService.error()) {
+  <div class="error-banner" role="alert">
+    <span>{{ taskService.error() }}</span>
+    <button class="btn-link" (click)="taskService.clearError()">Dismiss</button>
+  </div>
+}
+
+<div class="task-list" role="list">
+  @if (taskService.loading()) {
+    <div class="state-container">
+      <div class="spinner" aria-label="Loading tasks"></div>
+      <p class="state-text">Loading tasks…</p>
+    </div>
+  } @else if (taskService.filteredTasks().length === 0) {
+    <div class="state-container empty-state">
+      <svg class="empty-icon" viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="1.5">
+        <rect x="12" y="8" width="40" height="48" rx="4"/>
+        <line x1="22" y1="24" x2="42" y2="24"/>
+        <line x1="22" y1="32" x2="36" y2="32"/>
+        <line x1="22" y1="40" x2="34" y2="40"/>
+      </svg>
+      @if (taskService.filter() === FilterStatus.All) {
+        <p class="state-text">No tasks yet. Create one to get started.</p>
+        <button class="btn btn-primary" (click)="openCreateForm()">Create your first task</button>
+      } @else {
+        <p class="state-text">No {{ filterLabels[taskService.filter()] | lowercase }} tasks.</p>
+      }
+    </div>
+  } @else {
+    @for (task of taskService.filteredTasks(); track task.id) {
+      <div
+        class="task-row"
+        role="listitem"
+        [class.is-completed]="task.status === TaskItemStatus.Completed"
+      >
+        <button
+          class="checkbox"
+          [class.checked]="task.status === TaskItemStatus.Completed"
+          (click)="toggleStatus(task)"
+          [attr.aria-label]="task.status === TaskItemStatus.Completed ? 'Mark as active' : 'Mark as complete'"
+          [attr.aria-checked]="task.status === TaskItemStatus.Completed"
+          role="checkbox"
+        >
+          @if (task.status === TaskItemStatus.Completed) {
+            <svg width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round">
+              <polyline points="2,7 5.5,10.5 12,3"/>
+            </svg>
+          }
+        </button>
+
+        <div class="task-content">
+          <p class="task-title">{{ task.title }}</p>
+          @if (task.description) {
+            <p class="task-description">{{ task.description }}</p>
+          }
+          <p class="task-meta">
+            Created {{ task.createdAt | date: 'd MMM y' }}
+            @if (task.updatedAt !== task.createdAt) {
+              · Updated {{ task.updatedAt | date: 'd MMM y' }}
+            }
+          </p>
+        </div>
+
+        <div class="task-actions">
+          <button
+            class="btn-icon"
+            (click)="openEditForm(task)"
+            aria-label="Edit task"
+          >
+            <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.75">
+              <path d="M11 2l3 3L5 14H2v-3L11 2z"/>
+            </svg>
+          </button>
+          <button
+            class="btn-icon btn-icon--danger"
+            (click)="deleteTask(task)"
+            [disabled]="deletingId === task.id"
+            [attr.aria-label]="deletingId === task.id ? 'Deleting…' : 'Delete task'"
+          >
+            <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.75">
+              <polyline points="2,4 14,4"/>
+              <path d="M5 4V2h6v2"/>
+              <path d="M6 7v5M10 7v5"/>
+              <path d="M3 4l1 10h8l1-10"/>
+            </svg>
+          </button>
+        </div>
+      </div>
+    }
+  }
+</div>
+
+@if (showForm) {
+  <app-task-form
+    [task]="editingTask"
+    (saved)="onFormSaved()"
+    (cancelled)="closeForm()"
+  />
+}

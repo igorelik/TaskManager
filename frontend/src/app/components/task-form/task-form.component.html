@@ -1,0 +1,66 @@
+<div class="modal-backdrop" (click)="cancel()"></div>
+
+<div class="modal" role="dialog" aria-modal="true" [attr.aria-label]="isEditMode ? 'Edit task' : 'New task'">
+  <div class="modal-header">
+    <h2 class="modal-title">{{ isEditMode ? 'Edit task' : 'New task' }}</h2>
+    <button class="btn-icon" (click)="cancel()" aria-label="Close">
+      <svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2">
+        <line x1="4" y1="4" x2="16" y2="16"/>
+        <line x1="16" y1="4" x2="4" y2="16"/>
+      </svg>
+    </button>
+  </div>
+
+  <form [formGroup]="form" (ngSubmit)="submit()" novalidate>
+    <div class="form-field">
+      <label for="title" class="form-label">
+        Title <span class="required" aria-hidden="true">*</span>
+      </label>
+      <input
+        id="title"
+        type="text"
+        formControlName="title"
+        class="form-input"
+        [class.is-invalid]="title.invalid && title.touched"
+        placeholder="What needs to be done?"
+        autocomplete="off"
+        autofocus
+      />
+      @if (title.touched && title.hasError('required')) {
+        <span class="field-error" role="alert">Title is required.</span>
+      } @else if (title.touched && title.hasError('maxlength')) {
+        <span class="field-error" role="alert">Title cannot exceed 200 characters.</span>
+      }
+    </div>
+
+    <div class="form-field">
+      <label for="description" class="form-label">Description</label>
+      <textarea
+        id="description"
+        formControlName="description"
+        class="form-input form-textarea"
+        [class.is-invalid]="description.invalid && description.touched"
+        placeholder="Add some detail (optional)"
+        rows="4"
+      ></textarea>
+      @if (description.touched && description.hasError('maxlength')) {
+        <span class="field-error" role="alert">Description cannot exceed 2000 characters.</span>
+      }
+    </div>
+
+    @if (submitError) {
+      <div class="submit-error" role="alert">{{ submitError }}</div>
+    }
+
+    <div class="modal-footer">
+      <button type="button" class="btn btn-ghost" (click)="cancel()">Cancel</button>
+      <button
+        type="submit"
+        class="btn btn-primary"
+        [disabled]="form.invalid || saving"
+      >
+        {{ saving ? 'Saving…' : isEditMode ? 'Save changes' : 'Create task' }}
+      </button>
+    </div>
+  </form>
+</div>

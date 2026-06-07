@@ -1,0 +1,33 @@
+# ── .NET ─────────────────────────────────────────────────────────────────────
+bin/
+obj/
+*.user
+*.suo
+.vs/
+*.csproj.user
+TestResults/
+
+# ── Angular / Node ────────────────────────────────────────────────────────────
+node_modules/
+dist/
+.angular/
+.sass-cache/
+*.js.map
+
+# ── macOS ─────────────────────────────────────────────────────────────────────
+.DS_Store
+.AppleDouble
+.LSOverride
+._*
+
+# ── VS Code ───────────────────────────────────────────────────────────────────
+.vscode/*
+!.vscode/extensions.json
+!.vscode/launch.json
+!.vscode/tasks.json
+
+# ── Misc ──────────────────────────────────────────────────────────────────────
+*.log
+*.swp
+.env
+.env.local

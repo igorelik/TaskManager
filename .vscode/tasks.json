@@ -1,0 +1,19 @@
+{
+  "version": "2.0.0",
+  "tasks": [
+    {
+      "label": "build-api",
+      "command": "dotnet",
+      "type": "process",
+      "args": ["build", "${workspaceFolder}/backend/TaskManager.Api/TaskManager.Api.csproj"],
+      "problemMatcher": "$msCompile"
+    },
+    {
+      "label": "test-api",
+      "command": "dotnet",
+      "type": "process",
+      "args": ["test", "${workspaceFolder}/backend/TaskManager.Tests/TaskManager.Tests.csproj", "--verbosity", "normal"],
+      "problemMatcher": "$msCompile"
+    }
+  ]
+}
